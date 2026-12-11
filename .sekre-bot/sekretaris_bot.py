@@ -110,12 +110,16 @@ def send(text: str) -> None:
 
 
 def poll() -> int:
+    chat_id = allowed_chat_id()  # fail-fast sebelum memanggil API
     state = load_state()
     updates = api(
         "getUpdates",
-        {"offset": state["offset"], "timeout": 0, "allowed_updates": ["message"]},
+        {
+            "offset": state["offset"],
+            "timeout": 0,
+            "allowed_updates": json.dumps(["message"]),
+        },
     )
-    chat_id = allowed_chat_id()
     handled = 0
     for upd in updates:
         state["offset"] = upd["update_id"] + 1

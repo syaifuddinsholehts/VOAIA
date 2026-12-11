@@ -24,17 +24,26 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python .sekre-bot/sekretaris_bot.py sync
+        run: |
+          set -o pipefail
+          {
+            echo "preflight: TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:+SET(tersembunyi)} TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:+SET(tersembunyi)}"
+            python .sekre-bot/sekretaris_bot.py sync
+          } 2>&1 | tee .sekre-bot/last-run.log
 
-      - name: Commit perubahan inbox & state
+      - name: Commit perubahan inbox, state & log
+        if: always()
         run: |
           git config user.name "sekretaris-bot"
           git config user.email "sekretaris-bot@voaia.local"
-          git add kantor/inbox .sekre-bot/state.json
+          if [ -f .sekre-bot/last-run.log ]; then
+            sed -E -i 's/bot[0-9]+:[A-Za-z0-9_-]+/bot***TOKEN***/g' .sekre-bot/last-run.log
+          fi
+          git add kantor/inbox .sekre-bot/state.json .sekre-bot/last-run.log
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan."
           else
-            git commit -m "inbox: sinkronisasi Sekretaris Bot [skip ci]"
+            git commit -m "bot: hasil sinkronisasi terakhir [skip ci]"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi
