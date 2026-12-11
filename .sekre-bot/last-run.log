@@ -1,4 +1,4 @@
 preflight: TELEGRAM_BOT_TOKEN=SET(tersembunyi) TELEGRAM_CHAT_ID=SET(tersembunyi)
 token: format OK
 chat_id: numerik OK
-sync: 1 pesan masuk, 0 laporan terkirim
+sync: 0 pesan masuk, 0 laporan terkirim
