@@ -1,0 +1,2 @@
+preflight: TELEGRAM_BOT_TOKEN= TELEGRAM_CHAT_ID=
+TELEGRAM_CHAT_ID belum diatur (GitHub Secret) — allowlist kosong, bot menolak semua pesan.
