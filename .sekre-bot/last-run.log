@@ -1,2 +1,2 @@
-preflight: TELEGRAM_BOT_TOKEN= TELEGRAM_CHAT_ID=
-TELEGRAM_CHAT_ID belum diatur (GitHub Secret) — allowlist kosong, bot menolak semua pesan.
+preflight: TELEGRAM_BOT_TOKEN=SET(tersembunyi) TELEGRAM_CHAT_ID=SET(tersembunyi)
+Gagal memanggil Telegram: HTTP Error 400: Bad Request
