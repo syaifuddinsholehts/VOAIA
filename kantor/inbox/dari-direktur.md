@@ -9,3 +9,12 @@
 **Perihal:** Persetujuan pembangunan fondasi kantor
 
 Disetujui: struktur organisasi, charter COO & Sekretaris, inbox, SOP alur approval & cara kerja git, serta rekrutmen Sekretaris Fase 1.
+
+---
+
+### [2026-12-11] Dari: Direktur → Ke: COO
+**Status:** diproses
+**Perihal:** Persetujuan desain bot Telegram + rekrutmen Manajer Proyek
+
+"Iya, desain bot telegram sekarang. Kalau bisa sambil rekrut, mulai dari divisi manajer proyek."
+→ Desain & kode bot Telegram dikerjakan (Issue #2); Manajer Proyek direkrut (Issue #3).

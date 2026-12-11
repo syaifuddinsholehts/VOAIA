@@ -28,11 +28,19 @@ Lihat [`kantor/struktur-organisasi.md`](kantor/struktur-organisasi.md).
 ```
 VOAIA/
 ├── README.md                    ← berkas ini
+├── .github/workflows/
+│   └── sekre-bot.yml            ← cron: sinkron Telegram ↔ inbox
+├── .sekre-bot/                  ← kode bot Telegram (stdlib Python)
+│   ├── sekretaris_bot.py
+│   └── README.md                ← panduan deploy
 └── kantor/
     ├── struktur-organisasi.md   ← org chart & slot divisi
+    ├── rencana/
+    │   └── bot-telegram.md      ← rancangan Fase 2 sekretaris
     ├── charter/                 ← piagam jabatan
     │   ├── direktur-operasional.md
-    │   └── sekretaris.md
+    │   ├── sekretaris.md
+    │   └── manajer-proyek.md
     ├── inbox/                   ← kanal pesan internal
     │   ├── README.md
     │   ├── dari-direktur.md
