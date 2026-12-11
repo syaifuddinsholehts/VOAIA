@@ -56,10 +56,17 @@ def api(method: str, params: dict | None = None) -> dict:
     try:
         with urllib.request.urlopen(url, data=data, timeout=30) as resp:
             payload = json.loads(resp.read().decode())
+    except urllib.error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode(errors="replace")[:500]
+        except OSError:
+            body = str(exc.reason)
+        raise SystemExit(f"Telegram {method} -> HTTP {exc.code}: {body}")
     except urllib.error.URLError as exc:
-        raise SystemExit(f"Gagal memanggil Telegram: {exc}")
+        raise SystemExit(f"Gagal memanggil Telegram ({method}): {exc.reason}")
     if not payload.get("ok"):
-        raise SystemExit(f"Telegram API error: {payload.get('description')}")
+        raise SystemExit(f"Telegram {method} error: {payload.get('description')}")
     return payload["result"]
 
 

@@ -28,6 +28,8 @@ jobs:
           set -o pipefail
           {
             echo "preflight: TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:+SET(tersembunyi)} TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:+SET(tersembunyi)}"
+            if [[ "${TELEGRAM_BOT_TOKEN}" =~ ^[0-9]+:[A-Za-z0-9_-]+$ ]]; then echo "token: format OK"; else echo "token: FORMAT ANEH (cek spasi/kutip)"; fi
+            if [[ "${TELEGRAM_CHAT_ID}" =~ ^-?[0-9]+$ ]]; then echo "chat_id: numerik OK"; else echo "chat_id: BUKAN ANGKA MURNI (cek spasi/kutip)"; fi
             python .sekre-bot/sekretaris_bot.py sync
           } 2>&1 | tee .sekre-bot/last-run.log
 
