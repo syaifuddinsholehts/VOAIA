@@ -170,12 +170,21 @@ def parse_reports() -> list[tuple[str, str]]:
     return entries
 
 
+def _fingerprint(header: str, body: str) -> str:
+    """Kunci unik per entri laporan — cegah duplikat walau judul sama."""
+    import hashlib
+
+    return hashlib.sha1((header + "\n" + body).encode("utf-8")).hexdigest()[:16]
+
+
 def push() -> int:
     state = load_state()
     sent = state.setdefault("sent_reports", [])
+    known = set(sent)
     n = 0
     for header, body in parse_reports():
-        if header in sent:
+        key = _fingerprint(header, body)
+        if key in known:
             continue
         if not re.search(r"\*\*Status:\*\*\s*menunggu", body):
             continue
@@ -183,7 +192,8 @@ def push() -> int:
         if len(payload) > MAX_MSG:
             payload = payload[:MAX_MSG] + "… (lengkap di repository)"
         send(payload)
-        sent.append(header)
+        sent.append(key)
+        known.add(key)
         n += 1
     # jaga agar state tidak tumbuh tanpa batas
     state["sent_reports"] = sent[-200:]
