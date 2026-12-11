@@ -35,6 +35,9 @@ VOAIA/
 │   └── README.md                ← panduan deploy
 └── kantor/
     ├── struktur-organisasi.md   ← org chart & slot divisi
+    ├── visualisasi/
+    │   ├── index.html           ← papan visual kantor (buka via browser)
+    │   └── ilustrasi-kantor.png
     ├── rencana/
     │   └── bot-telegram.md      ← rancangan Fase 2 sekretaris
     ├── charter/                 ← piagam jabatan

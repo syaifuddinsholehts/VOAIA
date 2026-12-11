@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOAIA — Visualisasi Kantor Virtual</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --teal: #2dd4bf;
+    --amber: #f59e0b;
+    --violet: #a78bfa;
+    --green: #3fb950;
+    --red: #f85149;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    padding-bottom: 64px;
+  }
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ===== Hero ===== */
+  .hero {
+    position: relative;
+    min-height: 340px;
+    display: flex;
+    align-items: flex-end;
+    background: linear-gradient(180deg, rgba(13,17,23,0) 40%, var(--bg) 100%),
+                linear-gradient(120deg, #0f2027, #0d1117 70%);
+    overflow: hidden;
+  }
+  .hero img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: .85;
+  }
+  .hero-copy {
+    position: relative;
+    padding: 40px 32px 28px;
+    width: 100%;
+    background: linear-gradient(180deg, transparent, rgba(13,17,23,.92) 60%);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    border: 1px solid var(--teal);
+    border-radius: 999px;
+    padding: 3px 12px;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; }
+  h1 span { color: var(--teal); }
+  .hero-copy p { color: var(--muted); max-width: 640px; margin-top: 6px; }
+
+  /* ===== Sections ===== */
+  section { max-width: 1080px; margin: 40px auto 0; padding: 0 24px; }
+  h2 {
+    font-size: 20px; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2::before {
+    content: ""; width: 10px; height: 22px;
+    background: var(--teal); border-radius: 3px;
+  }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+  /* ===== Stats ===== */
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px; max-width: 1080px; margin: 28px auto 0; padding: 0 24px;
+  }
+  .stat {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px;
+  }
+  .stat b { display: block; font-size: 26px; color: var(--teal); }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  /* ===== Org chart ===== */
+  .org { display: flex; flex-direction: column; align-items: center; }
+  .node {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 22px;
+    text-align: center;
+    min-width: 230px;
+    position: relative;
+  }
+  .node .role { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .node .name { font-weight: 700; font-size: 17px; margin-top: 2px; }
+  .node .type { font-size: 12px; margin-top: 6px; color: var(--muted); }
+  .node .chip {
+    display: inline-block; font-size: 11px; margin-top: 8px;
+    padding: 2px 10px; border-radius: 999px; font-weight: 600;
+  }
+  .chip.human { background: rgba(245,158,11,.15); color: var(--amber); border: 1px solid var(--amber); }
+  .chip.ai    { background: rgba(45,212,191,.12); color: var(--teal); border: 1px solid var(--teal); }
+  .chip.soon  { background: transparent; color: var(--muted); border: 1px dashed var(--border); }
+  .node.ceo   { border-color: var(--amber); box-shadow: 0 0 24px rgba(245,158,11,.18); }
+  .node.coo   { border-color: var(--teal);  box-shadow: 0 0 24px rgba(45,212,191,.15); }
+  .node.empty { border-style: dashed; opacity: .75; background: transparent; }
+
+  .vline { width: 2px; height: 28px; background: var(--border); }
+  .branch {
+    position: relative;
+    display: flex; justify-content: center; gap: 48px;
+    flex-wrap: wrap; padding-top: 28px;
+  }
+  .branch::before {
+    content: ""; position: absolute; top: 0; left: 15%; right: 15%;
+    height: 2px; background: var(--border);
+  }
+  .branch > .child { display: flex; flex-direction: column; align-items: center; }
+  .branch > .child::before {
+    content: ""; width: 2px; height: 28px; background: var(--border);
+    position: absolute; top: 0;
+  }
+  .child { position: relative; }
+
+  /* ===== Flow ===== */
+  .flow {
+    display: flex; align-items: stretch; gap: 0; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; overflow-x: auto;
+  }
+  .step {
+    flex: 1 1 150px; min-width: 140px;
+    text-align: center; padding: 10px 8px;
+    position: relative;
+  }
+  .step .icon { font-size: 26px; }
+  .step .t { font-weight: 700; font-size: 14px; margin-top: 6px; }
+  .step .d { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .step:not(:last-child)::after {
+    content: "→";
+    position: absolute; right: -8px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--teal); font-size: 18px; font-weight: 700;
+  }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+
+  /* ===== Roster ===== */
+  .roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+  }
+  .card h3 { font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .card .status { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .status.aktif  { background: rgba(63,185,80,.15); color: var(--green); border: 1px solid var(--green); }
+  .status.siap   { background: rgba(167,139,250,.15); color: var(--violet); border: 1px solid var(--violet); }
+  .status.tugas  { background: rgba(245,158,11,.15); color: var(--amber); border: 1px solid var(--amber); }
+  .card ul { list-style: none; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .card ul li::before { content: "▸ "; color: var(--teal); }
+  .card .charter { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600; }
+
+  /* ===== Board ===== */
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .issue {
+    background: var(--panel); border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .issue.wait { border-left-color: var(--amber); }
+  .issue .no { font-size: 12px; color: var(--muted); }
+  .issue .title { font-weight: 700; font-size: 14px; margin: 4px 0 8px; }
+  .issue .meta { font-size: 12px; color: var(--muted); }
+
+  footer { max-width: 1080px; margin: 48px auto 0; padding: 0 24px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) {
+    .branch { gap: 20px; }
+    .branch::before { left: 5%; right: 5%; }
+    .step:not(:last-child)::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img src="ilustrasi-kantor.png" alt="Ilustrasi kantor virtual VOAIA">
+  <div class="hero-copy">
+    <span class="badge">Virtual Office · v0.2</span>
+    <h1>VOAIA — <span>Kantor Virtual</span> AI</h1>
+    <p>Agensi pembuatan konten yang dijalankan sepenuhnya online di GitHub.
+       Direktur Eksekutif memutuskan, COO menjalankan, karyawan AI berproduksi — semua tercatat, tanpa rapat lisan.</p>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><b>3</b><span>Karyawan AI aktif</span></div>
+  <div class="stat"><b>1</b><span>Direktur Eksekutif (manusia)</span></div>
+  <div class="stat"><b>3</b><span>Issue berjalan</span></div>
+  <div class="stat"><b>0.2</b><span>Versi struktur organisasi</span></div>
+</div>
+
+<section>
+  <h2>Struktur Organisasi</h2>
+  <p class="sub">Sumber kebenaran: <a href="../struktur-organisasi.md">kantor/struktur-organisasi.md</a></p>
+  <div class="org">
+    <div class="node ceo">
+      <div class="role">Direktur Eksekutif</div>
+      <div class="name">Anda — Pemilik</div>
+      <div class="type">Keputusan akhir · strategi · keuangan</div>
+      <span class="chip human">MANUSIA</span>
+    </div>
+    <div class="vline"></div>
+    <div class="node coo">
+      <div class="role">Direktur Operasional</div>
+      <div class="name">COO — AI</div>
+      <div class="type">Operasional harian · koordinasi karyawan</div>
+      <span class="chip ai">AI OTONOM</span>
+    </div>
+    <div class="branch">
+      <div class="child">
+        <div class="node">
+          <div class="role">Sekretaris Pribadi</div>
+          <div class="name">Sekretaris — AI</div>
+          <div class="type">Inbox · penghubung Direktur ↔ kantor</div>
+          <span class="chip ai">FASE 1 · TG MENUNGGU DEPLOY</span>
+        </div>
+      </div>
+      <div class="child">
+        <div class="node">
+          <div class="role">Manajer Proyek</div>
+          <div class="name">PM — AI</div>
+          <div class="type">Pipeline konten · intake → deliverable</div>
+          <span class="chip ai">BARU DIREKRUT</span>
+        </div>
+      </div>
+      <div class="child">
+        <div class="node empty">
+          <div class="role">Slot berikutnya</div>
+          <div class="name">Penulis / Editor</div>
+          <div class="type">Menunggu approval Direktur</div>
+          <span class="chip soon">BELUM DIREKRUT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Alur Komunikasi</h2>
+  <p class="sub">Satu kanal resmi: inbox di repository. Fase 2 menambahkan pintu Telegram.</p>
+  <div class="flow">
+    <div class="step"><div class="icon">🧑‍💼</div><div class="t">Direktur</div><div class="d">Perintah &amp; approval</div></div>
+    <div class="step"><div class="icon">✈️</div><div class="t">Telegram</div><div class="d">Fase 2 — pintu masuk</div></div>
+    <div class="step"><div class="icon">🤖</div><div class="t">Sekretaris Bot</div><div class="d">Polling tiap 2 menit</div></div>
+    <div class="step"><div class="icon">📥</div><div class="t">Inbox GitHub</div><div class="d">Arsip resmi &amp; audit trail</div></div>
+    <div class="step"><div class="icon">⚙️</div><div class="t">COO + PM</div><div class="d">Eksekusi via issue/PR</div></div>
+    <div class="step"><div class="icon">📤</div><div class="t">Laporan</div><div class="d">Balik ke Direktur</div></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--amber)"></i>Manusia</span>
+    <span><i style="background:var(--teal)"></i>AI aktif</span>
+    <span><i style="background:var(--muted)"></i>Belum direkrut</span>
+    <span><i style="background:var(--violet)"></i>Baru bergabung</span>
+  </div>
+</section>
+
+<section>
+  <h2>Daftar Karyawan</h2>
+  <p class="sub">Setiap karyawan punya piagam jabatan yang mengikat otoritas dan batasannya.</p>
+  <div class="roster">
+    <div class="card">
+      <h3>Direktur Operasional <span class="status aktif">AKTIF</span></h3>
+      <ul>
+        <li>Merawat repository, SOP, dan koordinasi karyawan</li>
+        <li>Mengajukan keputusan penting ke Direktur</li>
+        <li>Tanpa approval untuk operasional harian</li>
+      </ul>
+      <a class="charter" href="../charter/direktur-operasional.md">📄 Piagam jabatan →</a>
+    </div>
+    <div class="card">
+      <h3>Sekretaris Pribadi <span class="status aktif">AKTIF</span></h3>
+      <ul>
+        <li>Inbox masuk &amp; keluar, ringkasan harian</li>
+        <li>Fase 2: jembatan Telegram (kode siap, deploy menunggu)</li>
+        <li>Netral — tidak menambah opini pribadi</li>
+      </ul>
+      <a class="charter" href="../charter/sekretaris.md">📄 Piagam jabatan →</a>
+    </div>
+    <div class="card">
+      <h3>Manajer Proyek <span class="status siap">SIAP TUGAS</span></h3>
+      <ul>
+        <li>Intake proyek → issue induk + checklist</li>
+        <li>Pantau deadline &amp; status semua tugas</li>
+        <li>Laporan progres yang bisa ditelusuri</li>
+      </ul>
+      <a class="charter" href="../charter/manajer-proyek.md">📄 Piagam jabatan →</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Papan Proyek</h2>
+  <p class="sub">Status issue berjalan di <a href="https://github.com/syaifuddinsholehts/VOAIA/issues" target="_blank" rel="noopener">GitHub Issues</a></p>
+  <div class="board">
+    <div class="issue">
+      <div class="no">ISSUE #1</div>
+      <div class="title">Rekrutmen Sekretaris Fase 1 — operasi inbox</div>
+      <div class="meta">Status: <b>dijalankan</b> · Kriteria: 1 ringkasan harian diterima Direktur</div>
+    </div>
+    <div class="issue wait">
+      <div class="no">ISSUE #2</div>
+      <div class="title">Bot Telegram — rancangan &amp; kode selesai</div>
+      <div class="meta">Status: <b>menunggu deploy Direktur</b> (BotFather + 2 GitHub Secrets)</div>
+    </div>
+    <div class="issue wait">
+      <div class="no">ISSUE #3</div>
+      <div class="title">Rekrutmen divisi — Manajer Proyek selesai</div>
+      <div class="meta">Status: <b>menunggu</b> approval posisi berikutnya (Penulis/Editor)</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Dibuat oleh COO (AI) · 2026-12-11 · Sumber data: repository VOAIA — bila struktur berubah, perbarui <a href="../struktur-organisasi.md">struktur-organisasi.md</a> lalu halaman ini.
+</footer>
+
+</body>
+</html>
