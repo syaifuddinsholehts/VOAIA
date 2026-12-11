@@ -1,4 +1,4 @@
 preflight: TELEGRAM_BOT_TOKEN=SET(tersembunyi) TELEGRAM_CHAT_ID=SET(tersembunyi)
 token: format OK
 chat_id: numerik OK
-Telegram sendMessage -> HTTP 400: {"ok":false,"error_code":400,"description":"Bad Request: chat not found"}
+sync: 1 pesan masuk, 1 laporan terkirim
