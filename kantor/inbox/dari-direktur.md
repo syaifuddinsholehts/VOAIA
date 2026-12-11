@@ -4,6 +4,13 @@
 
 ---
 
+### [2026-12-11 03:56 UTC] Dari: Direktur (Ss) → Ke: COO
+**Status:** menunggu
+**Perihal:** pesan Telegram via Sekretaris Bot
+
+Oke, proyek pertama kita adalah mengelola brand sosiografis.github.io . Minta manajer proyek mempelajari brand itu
+
+
 ### [2026-12-11 03:37 UTC] Dari: Direktur (Ss) → Ke: COO
 **Status:** menunggu
 **Perihal:** pesan Telegram via Sekretaris Bot
