@@ -39,7 +39,7 @@ jobs:
           if [ -f .sekre-bot/last-run.log ]; then
             sed -E -i 's/bot[0-9]+:[A-Za-z0-9_-]+/bot***TOKEN***/g' .sekre-bot/last-run.log
           fi
-          git add kantor/inbox .sekre-bot/state.json .sekre-bot/last-run.log
+          git add kantor/inbox .sekre-bot
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan."
           else
